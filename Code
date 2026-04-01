@@ -1,0 +1,1073 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dart Competitie</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;500;600;700&family=Barlow:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0f1117;
+    --surface: #1a1d27;
+    --surface2: #22263a;
+    --border: rgba(255,255,255,0.08);
+    --border2: rgba(255,255,255,0.14);
+    --text: #f0f2ff;
+    --muted: #7b82a0;
+    --accent: #e8c840;
+    --accent2: #f0dc7a;
+    --green: #4ade80;
+    --red: #f87171;
+    --blue: #60a5fa;
+    --orange: #fb923c;
+    --r: 8px;
+    --r2: 12px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--text); font-family: 'Barlow', sans-serif; font-size: 15px; min-height: 100vh; }
+
+  /* HEADER */
+  header { border-bottom: 1px solid var(--border); padding: 0 2rem; display: flex; align-items: center; gap: 1.5rem; background: var(--surface); }
+  .logo { font-family: 'Barlow Condensed', sans-serif; font-size: 28px; font-weight: 700; color: var(--accent); letter-spacing: 0.05em; padding: 1.2rem 0; white-space: nowrap; }
+  .logo span { color: var(--muted); font-weight: 400; }
+  nav { display: flex; gap: 0; margin-left: auto; }
+  nav button { background: none; border: none; cursor: pointer; font-family: 'Barlow Condensed', sans-serif; font-size: 16px; font-weight: 500; letter-spacing: 0.05em; color: var(--muted); padding: 1.4rem 1.2rem; border-bottom: 2px solid transparent; transition: all 0.15s; text-transform: uppercase; }
+  nav button:hover { color: var(--text); }
+  nav button.active { color: var(--accent); border-bottom-color: var(--accent); }
+
+  /* LAYOUT */
+  main { max-width: 1100px; margin: 0 auto; padding: 2rem 1.5rem; }
+  .page { display: none; }
+  .page.active { display: block; }
+
+  /* PAGE TITLE */
+  .page-title { font-family: 'Barlow Condensed', sans-serif; font-size: 32px; font-weight: 700; letter-spacing: 0.03em; margin-bottom: 1.5rem; color: var(--text); }
+  .page-title span { color: var(--accent); }
+
+  /* CARDS */
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--r2); padding: 1.25rem 1.5rem; }
+  .card-title { font-family: 'Barlow Condensed', sans-serif; font-size: 13px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); margin-bottom: 1rem; }
+
+  /* METRICS */
+  .metric-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; margin-bottom: 1.5rem; }
+  .metric { background: var(--surface); border: 1px solid var(--border); border-radius: var(--r); padding: 1rem 1.2rem; }
+  .metric-label { font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); margin-bottom: 6px; }
+  .metric-value { font-family: 'Barlow Condensed', sans-serif; font-size: 30px; font-weight: 700; line-height: 1; }
+  .metric-value.accent { color: var(--accent); }
+
+  /* TABLES */
+  .table-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  thead th { font-family: 'Barlow Condensed', sans-serif; font-size: 12px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); padding: 8px 12px; text-align: left; border-bottom: 1px solid var(--border); }
+  tbody tr { border-bottom: 1px solid var(--border); transition: background 0.1s; }
+  tbody tr:last-child { border-bottom: none; }
+  tbody tr:hover { background: rgba(255,255,255,0.03); }
+  td { padding: 10px 12px; vertical-align: middle; }
+  .rank-num { font-family: 'Barlow Condensed', sans-serif; font-size: 20px; font-weight: 700; color: var(--muted); width: 36px; }
+  .rank-num.top1 { color: var(--accent); }
+  .rank-num.top2 { color: #c0c8d8; }
+  .rank-num.top3 { color: #cd9b6a; }
+  .player-name { font-family: 'Barlow Condensed', sans-serif; font-size: 18px; font-weight: 600; letter-spacing: 0.02em; }
+  .pts { font-family: 'Barlow Condensed', sans-serif; font-size: 22px; font-weight: 700; color: var(--accent); }
+  .badge { display: inline-block; font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 20px; font-family: 'Barlow Condensed', sans-serif; letter-spacing: 0.05em; }
+  .badge-w { background: rgba(74,222,128,0.15); color: var(--green); }
+  .badge-l { background: rgba(248,113,113,0.15); color: var(--red); }
+  .streak-pill { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; font-weight: 600; padding: 2px 10px; border-radius: 20px; font-family: 'Barlow Condensed', sans-serif; }
+  .streak-w { background: rgba(74,222,128,0.12); color: var(--green); }
+  .streak-l { background: rgba(248,113,113,0.12); color: var(--red); }
+  .leg-diff { font-family: 'Barlow Condensed', sans-serif; font-size: 16px; font-weight: 600; }
+  .leg-diff.pos { color: var(--green); }
+  .leg-diff.neg { color: var(--red); }
+  .leg-diff.zero { color: var(--muted); }
+  .form-dots { display: flex; gap: 4px; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; }
+  .dot-w { background: var(--green); }
+  .dot-l { background: var(--red); }
+  .dot-x { background: var(--border2); }
+
+  /* DAG WINNAAR */
+  .dag-section { margin-bottom: 1.5rem; }
+  .dag-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px,1fr)); gap: 12px; }
+  .dag-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--r2); padding: 1rem 1.2rem; display: flex; align-items: center; gap: 14px; }
+  .dag-card.dag-winner { border-color: rgba(232,200,64,0.3); background: rgba(232,200,64,0.05); }
+  .dag-avatar { width: 44px; height: 44px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-family: 'Barlow Condensed', sans-serif; font-size: 18px; font-weight: 700; background: rgba(232,200,64,0.15); color: var(--accent); flex-shrink: 0; }
+  .dag-info { flex: 1; min-width: 0; }
+  .dag-date { font-size: 11px; color: var(--muted); letter-spacing: 0.05em; text-transform: uppercase; }
+  .dag-name { font-family: 'Barlow Condensed', sans-serif; font-size: 20px; font-weight: 700; }
+  .dag-sub { font-size: 12px; color: var(--muted); }
+  .dag-trophy { font-size: 22px; }
+
+  /* H2H */
+  .h2h-wrap { overflow-x: auto; }
+  .h2h-table { border-collapse: collapse; font-size: 13px; }
+  .h2h-table th, .h2h-table td { padding: 8px 14px; text-align: center; border: 1px solid var(--border); white-space: nowrap; }
+  .h2h-table th { background: var(--surface2); font-family: 'Barlow Condensed', sans-serif; font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+  .h2h-table .row-header { text-align: left; font-weight: 600; font-family: 'Barlow Condensed', sans-serif; font-size: 15px; background: var(--surface2); }
+  .h2h-win { color: var(--green); font-weight: 700; font-family: 'Barlow Condensed', sans-serif; font-size: 18px; }
+  .h2h-loss { color: var(--red); font-size: 15px; }
+  .h2h-self { background: rgba(255,255,255,0.03); color: var(--border2); }
+  .h2h-zero { color: var(--muted); }
+
+  /* VENUE STATS */
+  .venue-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px,1fr)); gap: 12px; }
+  .venue-card { background: var(--surface2); border: 1px solid var(--border); border-radius: var(--r); padding: 1rem 1.2rem; }
+  .venue-name { font-family: 'Barlow Condensed', sans-serif; font-size: 20px; font-weight: 700; margin-bottom: 4px; }
+  .venue-count { font-size: 12px; color: var(--muted); margin-bottom: 10px; }
+  .venue-king { font-size: 12px; color: var(--accent2); }
+
+  /* FORM */
+  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .form-group { display: flex; flex-direction: column; gap: 6px; }
+  .form-group label { font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); font-weight: 500; }
+  .form-group input, .form-group select { background: var(--surface2); border: 1px solid var(--border2); border-radius: var(--r); color: var(--text); font-family: 'Barlow', sans-serif; font-size: 15px; padding: 10px 12px; outline: none; transition: border-color 0.15s; width: 100%; }
+  .form-group input:focus, .form-group select:focus { border-color: var(--accent); }
+  .form-group select option { background: var(--surface2); }
+  .btn { font-family: 'Barlow Condensed', sans-serif; font-size: 16px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; border: none; border-radius: var(--r); cursor: pointer; padding: 10px 24px; transition: all 0.15s; }
+  .btn-accent { background: var(--accent); color: #0f1117; }
+  .btn-accent:hover { background: var(--accent2); }
+  .btn-ghost { background: transparent; color: var(--muted); border: 1px solid var(--border2); }
+  .btn-ghost:hover { background: var(--surface2); color: var(--text); }
+  .btn-danger { background: rgba(248,113,113,0.12); color: var(--red); border: 1px solid rgba(248,113,113,0.2); }
+  .btn-danger:hover { background: rgba(248,113,113,0.2); }
+  .success-msg { color: var(--green); font-size: 13px; }
+  .error-msg { color: var(--red); font-size: 13px; }
+  .divider { height: 1px; background: var(--border); margin: 1.5rem 0; }
+
+  /* HISTORY */
+  .history-item { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--border); }
+  .history-item:last-child { border-bottom: none; }
+  .history-date { font-size: 12px; color: var(--muted); min-width: 80px; }
+  .history-venue { font-size: 12px; color: var(--blue); background: rgba(96,165,250,0.1); padding: 2px 8px; border-radius: 20px; white-space: nowrap; }
+  .history-match { flex: 1; display: flex; align-items: center; gap: 10px; }
+  .history-winner { font-family: 'Barlow Condensed', sans-serif; font-size: 18px; font-weight: 700; }
+  .history-score { font-family: 'Barlow Condensed', sans-serif; font-size: 16px; font-weight: 600; color: var(--accent); background: rgba(232,200,64,0.1); padding: 2px 10px; border-radius: 4px; }
+  .history-loser { font-family: 'Barlow Condensed', sans-serif; font-size: 16px; color: var(--muted); }
+  .del-btn { background: none; border: none; color: var(--border2); cursor: pointer; font-size: 18px; padding: 4px; line-height: 1; transition: color 0.15s; margin-left: auto; }
+  .del-btn:hover { color: var(--red); }
+
+  /* PLAYER MANAGE */
+  .player-chip { display: inline-flex; align-items: center; gap: 8px; background: var(--surface2); border: 1px solid var(--border); border-radius: 20px; padding: 5px 12px; font-size: 14px; }
+  .player-chip button { background: none; border: none; cursor: pointer; color: var(--muted); font-size: 15px; line-height: 1; padding: 0; }
+  .player-chip button:hover { color: var(--red); }
+  .chips-wrap { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 1rem; }
+
+  /* PODIUM */
+  .podium { display: flex; align-items: flex-end; justify-content: center; gap: 16px; margin-bottom: 2rem; }
+  .podium-col { display: flex; flex-direction: column; align-items: center; gap: 8px; width: 120px; }
+  .podium-avatar { width: 52px; height: 52px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-family: 'Barlow Condensed', sans-serif; font-size: 22px; font-weight: 700; }
+  .podium-bar { width: 100%; border-radius: 6px 6px 0 0; display: flex; align-items: center; justify-content: center; }
+  .podium-bar-1 { background: rgba(232,200,64,0.2); border: 1px solid var(--accent); height: 100px; }
+  .podium-bar-2 { background: rgba(192,200,216,0.12); border: 1px solid rgba(192,200,216,0.3); height: 75px; }
+  .podium-bar-3 { background: rgba(205,155,106,0.12); border: 1px solid rgba(205,155,106,0.3); height: 55px; }
+  .podium-medal { font-size: 24px; }
+  .podium-name { font-family: 'Barlow Condensed', sans-serif; font-size: 17px; font-weight: 700; }
+  .podium-pts { font-size: 12px; color: var(--muted); }
+  .av-1 { background: rgba(232,200,64,0.15); color: var(--accent); }
+  .av-2 { background: rgba(192,200,216,0.12); color: #c0c8d8; }
+  .av-3 { background: rgba(205,155,106,0.12); color: #cd9b6a; }
+  .av-other { background: var(--surface2); color: var(--muted); }
+
+  /* SECTION HEADING */
+  .sec-head { display: flex; align-items: center; gap: 12px; margin-bottom: 1rem; }
+  .sec-head h2 { font-family: 'Barlow Condensed', sans-serif; font-size: 22px; font-weight: 700; }
+  .sec-desc { font-size: 13px; color: var(--muted); }
+  .section-gap { margin-bottom: 2rem; }
+
+  /* GRAFIEK */
+  .chart-container { position: relative; width: 100%; overflow-x: auto; }
+  .chart-svg { display: block; }
+  .chart-line { fill: none; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+  .chart-dot { cursor: pointer; transition: r 0.15s; }
+  .chart-dot:hover { r: 6; }
+  .chart-tooltip { position: absolute; background: var(--surface2); border: 1px solid var(--border2); border-radius: var(--r); padding: 8px 12px; font-size: 13px; pointer-events: none; opacity: 0; transition: opacity 0.15s; white-space: nowrap; z-index: 10; }
+  .chart-legend { display: flex; flex-wrap: wrap; gap: 16px; margin-top: 1rem; }
+  .legend-item { display: flex; align-items: center; gap: 6px; font-size: 13px; font-family: 'Barlow Condensed', sans-serif; font-size: 14px; }
+  .legend-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+
+  /* NO WINNER BADGE */
+  .badge-draw { background: rgba(123,130,160,0.15); color: var(--muted); }
+
+  @media (max-width: 640px) {
+    header { flex-wrap: wrap; padding: 0 1rem; }
+    nav { overflow-x: auto; width: 100%; }
+    nav button { padding: 1rem 0.8rem; font-size: 14px; }
+    .form-grid { grid-template-columns: 1fr; }
+    main { padding: 1.5rem 1rem; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">🎯 DART<span>COMPETITIE</span></div>
+  <nav>
+    <button class="active" onclick="go('stand')">Stand</button>
+    <button onclick="go('h2h')">Onderlinge</button>
+    <button onclick="go('locaties')">Locaties</button>
+    <button onclick="go('stats')">Stats</button>
+    <button onclick="go('invoer')">Invoeren</button>
+    <button onclick="go('history')">Historie</button>
+  </nav>
+</header>
+
+<main>
+
+<!-- STAND -->
+<div id="page-stand" class="page active">
+  <div id="podium-el"></div>
+
+  <!-- DAGWINNAARS -->
+  <div class="dag-section">
+    <div class="sec-head" style="margin-bottom:0.75rem;">
+      <h2 style="font-family:'Barlow Condensed',sans-serif;font-size:22px;font-weight:700;">🏆 Dagwinnaars</h2>
+      <span class="sec-desc">Meeste overwinningen per avond</span>
+    </div>
+    <div id="dag-el" class="dag-grid"></div>
+  </div>
+
+  <div class="card">
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Speler</th>
+            <th>Gespeeld</th>
+            <th>W</th>
+            <th>V</th>
+            <th>W%</th>
+            <th>Leg diff</th>
+            <th>Vorm</th>
+            <th>Streak</th>
+            <th>Punten</th>
+          </tr>
+        </thead>
+        <tbody id="stand-body"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- H2H -->
+<div id="page-h2h" class="page">
+  <div class="sec-head section-gap">
+    <div>
+      <h2>Onderlinge stand</h2>
+      <div class="sec-desc">Rij = winnaar, kolom = tegenstander. Getal = aantal gewonnen.</div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="h2h-wrap" id="h2h-el"></div>
+  </div>
+</div>
+
+<!-- LOCATIES -->
+<div id="page-locaties" class="page">
+  <div class="sec-head section-gap">
+    <div>
+      <h2>Locatie statistieken</h2>
+      <div class="sec-desc">Wie doet het goed waar?</div>
+    </div>
+  </div>
+  <div id="locaties-el"></div>
+</div>
+
+<!-- STATS -->
+<div id="page-stats" class="page">
+  <div class="sec-head section-gap">
+    <h2>Statistieken</h2>
+  </div>
+  <div id="stats-el"></div>
+</div>
+
+<!-- INVOER -->
+<div id="page-invoer" class="page">
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;align-items:start;">
+
+    <div>
+      <div class="sec-head section-gap"><h2>🏆 Toernooi invoeren</h2></div>
+
+      <!-- STAP 1: Sessie instellen -->
+      <div class="card" style="margin-bottom:1rem;">
+        <div class="card-title">Stap 1 — Avond instellen</div>
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Datum</label>
+            <input type="date" id="inp-date">
+          </div>
+          <div class="form-group">
+            <label>Locatie</label>
+            <input type="text" id="inp-venue" list="venue-list" placeholder="Bijv. Café De Kuil">
+            <datalist id="venue-list"></datalist>
+          </div>
+        </div>
+      </div>
+
+      <!-- STAP 2: Wedstrijd toevoegen aan wachtrij -->
+      <div class="card" style="margin-bottom:1rem;">
+        <div class="card-title">Stap 2 — Wedstrijd toevoegen</div>
+        <div style="margin-bottom:0.75rem;padding:8px 12px;background:var(--surface2);border-radius:var(--r);border:1px solid var(--border2);display:flex;align-items:center;gap:10px;">
+          <input type="checkbox" id="inp-no-winner" onchange="toggleNoWinner()" style="width:15px;height:15px;accent-color:var(--accent);cursor:pointer;">
+          <label for="inp-no-winner" style="font-size:13px;color:var(--muted);cursor:pointer;">Vrij potje / geen winnaar</label>
+        </div>
+        <div class="form-grid" id="match-form">
+          <div class="form-group">
+            <label>Winnaar</label>
+            <select id="inp-winner"></select>
+          </div>
+          <div class="form-group">
+            <label>Verliezer</label>
+            <select id="inp-loser"></select>
+          </div>
+          <div class="form-group">
+            <label>Score winnaar (legs)</label>
+            <input type="number" id="inp-sw" min="1" max="9" value="2">
+          </div>
+          <div class="form-group">
+            <label>Score verliezer (legs)</label>
+            <input type="number" id="inp-sl" min="0" max="8" value="1">
+          </div>
+        </div>
+        <div class="form-grid" id="no-winner-form" style="display:none;">
+          <div class="form-group">
+            <label>Speler 1</label>
+            <select id="inp-p1"></select>
+          </div>
+          <div class="form-group">
+            <label>Speler 2</label>
+            <select id="inp-p2"></select>
+          </div>
+          <div class="form-group">
+            <label>Score speler 1 (legs)</label>
+            <input type="number" id="inp-s1" min="0" max="9" value="1">
+          </div>
+          <div class="form-group">
+            <label>Score speler 2 (legs)</label>
+            <input type="number" id="inp-s2" min="0" max="9" value="1">
+          </div>
+        </div>
+        <div style="margin-top:0.75rem;display:flex;align-items:center;gap:12px;">
+          <button class="btn btn-ghost" onclick="queueMatch()">+ Toevoegen aan lijst</button>
+          <span id="queue-msg" style="font-size:13px;"></span>
+        </div>
+      </div>
+
+      <!-- STAP 3: Wachtrij -->
+      <div class="card" style="margin-bottom:1rem;">
+        <div class="card-title" style="display:flex;justify-content:space-between;align-items:center;">
+          <span>Stap 3 — Wedstrijden deze avond</span>
+          <span id="queue-count" style="font-family:'Barlow Condensed',sans-serif;font-size:16px;color:var(--accent);font-weight:700;">0</span>
+        </div>
+        <div id="queue-list" style="min-height:40px;">
+          <p style="color:var(--muted);font-size:13px;padding:4px 0;">Nog geen wedstrijden toegevoegd.</p>
+        </div>
+      </div>
+
+      <!-- Dagwinnaar preview + opslaan -->
+      <div id="dag-preview" style="display:none;" class="card" style="margin-bottom:1rem;">
+        <div class="card-title">Dagwinnaar preview</div>
+        <div id="dag-preview-content"></div>
+      </div>
+
+      <div style="display:flex;align-items:center;gap:12px;margin-top:0.5rem;">
+        <button class="btn btn-accent" onclick="saveSession()">💾 Hele avond opslaan</button>
+        <span id="inp-msg"></span>
+      </div>
+    </div>
+
+    <div>
+      <div class="sec-head section-gap"><h2>Spelers beheren</h2></div>
+      <div class="card">
+        <div class="chips-wrap" id="player-chips"></div>
+        <div style="display:flex;gap:8px;">
+          <div class="form-group" style="flex:1;">
+            <input type="text" id="inp-player" placeholder="Naam nieuw speler...">
+          </div>
+          <button class="btn btn-ghost" onclick="addPlayer()" style="align-self:flex-end;">Toevoegen</button>
+        </div>
+      </div>
+
+      <div style="margin-top:1.5rem;" class="sec-head section-gap"><h2>Locaties beheren</h2></div>
+      <div class="card">
+        <div class="chips-wrap" id="venue-chips"></div>
+        <div style="display:flex;gap:8px;">
+          <div class="form-group" style="flex:1;">
+            <input type="text" id="inp-venue-add" placeholder="Naam nieuwe locatie...">
+          </div>
+          <button class="btn btn-ghost" onclick="addVenue()" style="align-self:flex-end;">Toevoegen</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- HISTORY -->
+<div id="page-history" class="page">
+  <div class="sec-head section-gap" style="justify-content:space-between;">
+    <h2>Wedstrijd historie</h2>
+    <div style="display:flex;gap:8px;">
+      <select id="filter-player" onchange="renderHistory()" style="background:var(--surface2);border:1px solid var(--border2);border-radius:var(--r);color:var(--text);padding:6px 10px;font-family:'Barlow',sans-serif;font-size:14px;">
+        <option value="">Alle spelers</option>
+      </select>
+      <select id="filter-venue" onchange="renderHistory()" style="background:var(--surface2);border:1px solid var(--border2);border-radius:var(--r);color:var(--text);padding:6px 10px;font-family:'Barlow',sans-serif;font-size:14px;">
+        <option value="">Alle locaties</option>
+      </select>
+    </div>
+  </div>
+  <div class="card">
+    <div id="history-el"></div>
+  </div>
+</div>
+
+</main>
+
+<div class="chart-tooltip" id="chart-tooltip"></div>
+
+<script>
+const KEY = 'dart_v2';
+
+let S = (() => {
+  try { const r = localStorage.getItem(KEY); if (r) return JSON.parse(r); } catch(e){}
+  return {
+    players: ['Rick','Jeroen','Lars','Tim','Sander','Mark'],
+    venues: ['Café De Kuil','Thuis Rick','Thuis Jeroen'],
+    results: []
+  };
+})();
+
+function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e){} }
+
+function go(page) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
+  document.getElementById('page-'+page).classList.add('active');
+  const pages = ['stand','h2h','locaties','stats','invoer','history'];
+  document.querySelectorAll('nav button')[pages.indexOf(page)].classList.add('active');
+  render();
+}
+
+function toggleNoWinner() {
+  const checked = document.getElementById('inp-no-winner').checked;
+  document.getElementById('match-form').style.display = checked ? 'none' : 'grid';
+  document.getElementById('no-winner-form').style.display = checked ? 'grid' : 'none';
+}
+
+// ---- STATS CALC ----
+function calcStats() {
+  const s = {};
+  S.players.forEach(p => s[p] = {name:p,played:0,wins:0,losses:0,lw:0,ll:0,results:[],opponents:{},venues:{}});
+  S.results.forEach(r => {
+    if (r.noWinner) {
+      // Geen winnaar: tel legs maar geen win/loss
+      const p1 = s[r.p1], p2 = s[r.p2];
+      if (!p1 || !p2) return;
+      p1.played++; p1.lw += r.s1; p1.ll += r.s2; p1.results.push('L'); // neutrale notatie
+      p2.played++; p2.lw += r.s2; p2.ll += r.s1; p2.results.push('L');
+      return;
+    }
+    const w = s[r.winner], l = s[r.loser];
+    if (!w || !l) return;
+    w.played++; w.wins++; w.lw += r.sw; w.ll += r.sl; w.results.push('W');
+    if (!w.opponents[r.loser]) w.opponents[r.loser] = {w:0,l:0};
+    w.opponents[r.loser].w++;
+    if (r.venue) { if (!w.venues[r.venue]) w.venues[r.venue] = {w:0,l:0}; w.venues[r.venue].w++; }
+    l.played++; l.losses++; l.lw += r.sl; l.ll += r.sw; l.results.push('L');
+    if (!l.opponents[r.winner]) l.opponents[r.winner] = {w:0,l:0};
+    l.opponents[r.winner].l++;
+    if (r.venue) { if (!l.venues[r.venue]) l.venues[r.venue] = {w:0,l:0}; l.venues[r.venue].l++; }
+  });
+  Object.values(s).forEach(p => {
+    p.pct = p.played ? Math.round(p.wins/p.played*100) : 0;
+    p.pts = p.wins * 3;
+    p.diff = p.lw - p.ll;
+    p.legPct = (p.lw + p.ll) > 0 ? Math.round(p.lw / (p.lw + p.ll) * 100) : 0;
+    const r5 = p.results.slice(-5);
+    let cnt = 0, last = r5[r5.length-1];
+    for (let i = r5.length-1; i>=0; i--) { if (r5[i]===last) cnt++; else break; }
+    p.streak = last ? {type:last, n:cnt} : null;
+  });
+  return s;
+}
+
+function sorted(stats) {
+  return Object.values(stats).sort((a,b) => b.pts-a.pts || b.pct-a.pct || b.diff-a.diff);
+}
+
+// ---- DAGWINNAARS ----
+function calcDagwinnaars() {
+  // Group results by date
+  const byDate = {};
+  S.results.forEach(r => {
+    if (!r.date) return;
+    if (!byDate[r.date]) byDate[r.date] = {};
+    if (r.noWinner) return; // gelijkspel telt niet mee voor dagwinnaar
+    const w = r.winner;
+    byDate[r.date][w] = (byDate[r.date][w]||0) + 1;
+  });
+
+  // Per date, determine winner(s)
+  const dagwinnaars = [];
+  Object.entries(byDate).sort((a,b) => b[0].localeCompare(a[0])).forEach(([date, scores]) => {
+    if (!Object.keys(scores).length) return;
+    const max = Math.max(...Object.values(scores));
+    const winners = Object.entries(scores).filter(([,n])=>n===max).map(([p])=>p);
+    dagwinnaars.push({ date, winners, scores });
+  });
+  return dagwinnaars;
+}
+
+function renderDagwinnaars() {
+  const list = calcDagwinnaars();
+  if (!list.length) {
+    document.getElementById('dag-el').innerHTML = '<p style="color:var(--muted);font-size:14px;">Nog geen avonden met datum ingevoerd.</p>';
+    return;
+  }
+  // Show last 6 sessions
+  const recent = list.slice(0, 6);
+  document.getElementById('dag-el').innerHTML = recent.map(({date, winners, scores}) => {
+    const dateObj = new Date(date);
+    const formatted = dateObj.toLocaleDateString('nl-NL', {weekday:'short',day:'numeric',month:'short'});
+    const isMultiple = winners.length > 1;
+    const scoreStr = Object.entries(scores).sort((a,b)=>b[1]-a[1]).map(([p,n])=>`${p} ${n}W`).join(' · ');
+    return `<div class="dag-card ${!isMultiple?'dag-winner':''}">
+      <div class="dag-avatar">${isMultiple ? '🤝' : winners[0].slice(0,2).toUpperCase()}</div>
+      <div class="dag-info">
+        <div class="dag-date">${formatted}</div>
+        <div class="dag-name">${isMultiple ? winners.join(' & ') : winners[0]}</div>
+        <div class="dag-sub">${scoreStr}</div>
+      </div>
+      ${!isMultiple ? '<div class="dag-trophy">🏆</div>' : ''}
+    </div>`;
+  }).join('');
+}
+
+// ---- STAND ----
+function renderStand() {
+  const stats = calcStats();
+  const list = sorted(stats);
+
+  // Podium
+  if (list.length >= 3 && S.results.length > 0) {
+    const [p1,p2,p3] = list;
+    const order = [
+      {p:p2,rank:2,bar:'podium-bar-2',av:'av-2',medal:'🥈'},
+      {p:p1,rank:1,bar:'podium-bar-1',av:'av-1',medal:'🥇'},
+      {p:p3,rank:3,bar:'podium-bar-3',av:'av-3',medal:'🥉'},
+    ];
+    document.getElementById('podium-el').innerHTML = `
+      <div class="podium" style="margin-bottom:2rem;">
+        ${order.map(({p,bar,av,medal}) => `
+          <div class="podium-col">
+            <div class="podium-avatar ${av}">${p.name.slice(0,2).toUpperCase()}</div>
+            <div class="podium-name">${p.name}</div>
+            <div class="podium-pts">${p.pts} pt</div>
+            <div class="podium-bar ${bar}">${medal}</div>
+          </div>
+        `).join('')}
+      </div>`;
+  } else {
+    document.getElementById('podium-el').innerHTML = '';
+  }
+
+  renderDagwinnaars();
+
+  document.getElementById('stand-body').innerHTML = list.map((p,i) => {
+    const rnk = i===0?'top1':i===1?'top2':i===2?'top3':'';
+    const diff = p.diff > 0 ? `<span class="leg-diff pos">+${p.diff}</span>` : p.diff < 0 ? `<span class="leg-diff neg">${p.diff}</span>` : `<span class="leg-diff zero">0</span>`;
+    const form = [0,1,2,3,4].map(j => {
+      const r = p.results[p.results.length-5+j];
+      return r ? `<div class="dot ${r==='W'?'dot-w':'dot-l'}"></div>` : `<div class="dot dot-x"></div>`;
+    }).join('');
+    const streak = p.streak ? `<span class="streak-pill streak-${p.streak.type==='W'?'w':'l'}">${p.streak.type}${p.streak.n}</span>` : '<span style="color:var(--muted)">—</span>';
+    return `<tr>
+      <td class="rank-num ${rnk}">${i+1}</td>
+      <td class="player-name">${p.name}</td>
+      <td style="color:var(--muted)">${p.played}</td>
+      <td style="color:var(--green);font-weight:600">${p.wins}</td>
+      <td style="color:var(--red)">${p.losses}</td>
+      <td>${p.pct}%</td>
+      <td>${diff}</td>
+      <td><div class="form-dots">${form}</div></td>
+      <td>${streak}</td>
+      <td class="pts">${p.pts}</td>
+    </tr>`;
+  }).join('');
+}
+
+// ---- H2H ----
+function renderH2H() {
+  const ps = S.players;
+  if (!ps.length) { document.getElementById('h2h-el').innerHTML = '<p style="color:var(--muted);padding:1rem;">Geen spelers</p>'; return; }
+  
+  const h2h = {};
+  ps.forEach(p => { h2h[p] = {}; ps.forEach(q => h2h[p][q] = 0); });
+  S.results.forEach(r => {
+    if (r.noWinner) return;
+    if (h2h[r.winner]?.[r.loser] !== undefined) h2h[r.winner][r.loser]++;
+  });
+
+  let html = '<table class="h2h-table"><thead><tr><th>↓ vs →</th>';
+  ps.forEach(p => html += `<th>${p}</th>`);
+  html += '</tr></thead><tbody>';
+  ps.forEach(rp => {
+    html += `<tr><td class="row-header">${rp}</td>`;
+    ps.forEach(cp => {
+      if (rp===cp) { html += '<td class="h2h-self">—</td>'; return; }
+      const w = h2h[rp][cp]||0;
+      const cls = w > 0 ? 'h2h-win' : (h2h[cp][rp]>0 ? 'h2h-loss' : 'h2h-zero');
+      html += `<td class="${cls}">${w||'·'}</td>`;
+    });
+    html += '</tr>';
+  });
+  html += '</tbody></table>';
+  document.getElementById('h2h-el').innerHTML = html;
+}
+
+// ---- LOCATIES ----
+function renderLocaties() {
+  const venueData = {};
+  S.results.forEach(r => {
+    if (r.noWinner) return;
+    const v = r.venue || '(onbekend)';
+    if (!venueData[v]) venueData[v] = {count:0, wins:{}, played:{}};
+    venueData[v].count++;
+    venueData[v].wins[r.winner] = (venueData[v].wins[r.winner]||0)+1;
+    [r.winner,r.loser].forEach(p => venueData[v].played[p] = (venueData[v].played[p]||0)+1);
+  });
+
+  let html = '';
+  if (!Object.keys(venueData).length) {
+    html = '<p style="color:var(--muted)">Nog geen resultaten met locatie.</p>';
+  } else {
+    html += `<div class="metric-row">
+      <div class="metric"><div class="metric-label">Locaties</div><div class="metric-value accent">${Object.keys(venueData).filter(v=>v!=='(onbekend)').length}</div></div>
+      <div class="metric"><div class="metric-label">Wedstrijden</div><div class="metric-value">${S.results.filter(r=>!r.noWinner).length}</div></div>
+    </div>`;
+
+    html += '<div class="venue-grid">';
+    Object.entries(venueData).sort((a,b)=>b[1].count-a[1].count).forEach(([v, d]) => {
+      const king = Object.entries(d.wins).sort((a,b)=>b[1]-a[1])[0];
+      const topPlayers = Object.entries(d.played).sort((a,b)=>b[1]-a[1]).slice(0,3);
+      html += `<div class="venue-card">
+        <div class="venue-name">📍 ${v}</div>
+        <div class="venue-count">${d.count} wedstrijd${d.count!==1?'en':''}</div>
+        ${king ? `<div class="venue-king">👑 Beste: ${king[0]} (${king[1]}W)</div>` : ''}
+        <div style="margin-top:10px;font-size:12px;color:var(--muted);">Meest gespeeld:<br>${topPlayers.map(([p,n])=>`${p} (${n}x)`).join(', ')}</div>
+      </div>`;
+    });
+    html += '</div>';
+
+    html += '<div style="margin-top:1.5rem;" class="card">';
+    html += '<div class="card-title">Speler per locatie</div>';
+    html += '<div class="table-wrap"><table><thead><tr><th>Speler</th>';
+    const venues = Object.keys(venueData).filter(v=>v!=='(onbekend)');
+    venues.forEach(v => html += `<th>${v}</th>`);
+    html += '</tr></thead><tbody>';
+    S.players.forEach(p => {
+      html += `<tr><td class="player-name" style="font-size:15px;">${p}</td>`;
+      venues.forEach(v => {
+        const res = S.results.filter(r => !r.noWinner && r.venue===v && (r.winner===p||r.loser===p));
+        const wins = res.filter(r=>r.winner===p).length;
+        const played = res.length;
+        if (!played) { html += '<td style="color:var(--border2)">—</td>'; return; }
+        const pct = Math.round(wins/played*100);
+        const col = pct>=60?'var(--green)':pct<=40?'var(--red)':'var(--text)';
+        html += `<td style="color:${col};font-family:'Barlow Condensed',sans-serif;font-size:15px;">${wins}/${played} <span style="color:var(--muted);font-size:12px;">(${pct}%)</span></td>`;
+      });
+      html += '</tr>';
+    });
+    html += '</tbody></table></div></div>';
+  }
+  document.getElementById('locaties-el').innerHTML = html;
+}
+
+// ---- GRAFIEK: cumulatief winpercentage per sessie ----
+const PLAYER_COLORS = ['#e8c840','#4ade80','#60a5fa','#f87171','#fb923c','#c084fc','#34d399','#f472b6'];
+
+function calcCumulativeWinPct() {
+  // Get unique dates sorted
+  const dates = [...new Set(S.results.filter(r=>r.date && !r.noWinner).map(r=>r.date))].sort();
+  if (dates.length < 2) return null;
+
+  // For each player, cumulative wins and played up to each date
+  const data = {};
+  S.players.forEach(p => data[p] = []);
+
+  dates.forEach((date, idx) => {
+    const upTo = dates.slice(0, idx+1);
+    S.players.forEach(p => {
+      const resultsUpTo = S.results.filter(r => !r.noWinner && r.date && upTo.includes(r.date) && (r.winner===p||r.loser===p));
+      const wins = resultsUpTo.filter(r=>r.winner===p).length;
+      const played = resultsUpTo.length;
+      data[p].push({ date, pct: played > 0 ? Math.round(wins/played*100) : null, played });
+    });
+  });
+
+  return { dates, data };
+}
+
+function renderGrafiek() {
+  const result = calcCumulativeWinPct();
+  if (!result) {
+    return '<div class="card" style="margin-bottom:1.5rem;"><div class="card-title">Cumulatief winpercentage</div><p style="color:var(--muted);font-size:14px;">Minstens 2 sessies nodig voor de grafiek.</p></div>';
+  }
+
+  const { dates, data } = result;
+  const W = Math.max(600, dates.length * 80);
+  const H = 280;
+  const padL = 48, padR = 20, padT = 20, padB = 50;
+  const chartW = W - padL - padR;
+  const chartH = H - padT - padB;
+
+  // Y: 0-100
+  const yScale = v => padT + chartH - (v / 100 * chartH);
+  const xScale = i => padL + (i / (dates.length - 1)) * chartW;
+
+  const formatDate = d => {
+    const obj = new Date(d);
+    return obj.toLocaleDateString('nl-NL', {day:'numeric', month:'short'});
+  };
+
+  let svgContent = '';
+
+  // Grid lines
+  [0,25,50,75,100].forEach(pct => {
+    const y = yScale(pct);
+    svgContent += `<line x1="${padL}" y1="${y}" x2="${W-padR}" y2="${y}" stroke="rgba(255,255,255,0.06)" stroke-width="1"/>`;
+    svgContent += `<text x="${padL-6}" y="${y+4}" text-anchor="end" font-size="11" fill="#7b82a0" font-family="Barlow Condensed, sans-serif">${pct}%</text>`;
+  });
+
+  // X labels
+  dates.forEach((d, i) => {
+    const x = xScale(i);
+    svgContent += `<text x="${x}" y="${H-8}" text-anchor="middle" font-size="11" fill="#7b82a0" font-family="Barlow Condensed, sans-serif" transform="rotate(-30,${x},${H-8})">${formatDate(d)}</text>`;
+  });
+
+  // Lines + dots per player
+  S.players.forEach((p, pi) => {
+    const color = PLAYER_COLORS[pi % PLAYER_COLORS.length];
+    const pts = data[p].map((d, i) => d.pct !== null ? {x: xScale(i), y: yScale(d.pct), pct: d.pct, played: d.played, date: d.date} : null).filter(Boolean);
+    if (pts.length < 1) return;
+
+    // Line
+    if (pts.length > 1) {
+      const d = pts.map((pt,i) => `${i===0?'M':'L'}${pt.x},${pt.y}`).join(' ');
+      svgContent += `<path d="${d}" stroke="${color}" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round" opacity="0.85"/>`;
+    }
+
+    // Dots
+    pts.forEach(pt => {
+      svgContent += `<circle cx="${pt.x}" cy="${pt.y}" r="4" fill="${color}" stroke="var(--bg, #0f1117)" stroke-width="2"
+        onmouseover="showTip(event,'${p}',${pt.pct},${pt.played},'${pt.date}')"
+        onmouseleave="hideTip()"
+        style="cursor:pointer"/>`;
+    });
+  });
+
+  const legend = S.players.map((p, pi) => {
+    const color = PLAYER_COLORS[pi % PLAYER_COLORS.length];
+    return `<div class="legend-item"><div class="legend-dot" style="background:${color}"></div><span>${p}</span></div>`;
+  }).join('');
+
+  return `<div class="card" style="margin-bottom:1.5rem;">
+    <div class="card-title">Cumulatief winpercentage per sessie</div>
+    <div class="chart-container">
+      <svg width="${W}" height="${H}" class="chart-svg">${svgContent}</svg>
+    </div>
+    <div class="chart-legend">${legend}</div>
+  </div>`;
+}
+
+function showTip(e, name, pct, played, date) {
+  const t = document.getElementById('chart-tooltip');
+  const dateObj = new Date(date);
+  const fmt = dateObj.toLocaleDateString('nl-NL', {day:'numeric',month:'short',year:'numeric'});
+  t.innerHTML = `<strong style="font-family:'Barlow Condensed',sans-serif;font-size:15px;">${name}</strong><br>
+    <span style="color:var(--accent)">${pct}%</span> na ${played} wedstrijd${played!==1?'en':''}
+    <br><span style="color:var(--muted);font-size:11px;">${fmt}</span>`;
+  t.style.opacity = '1';
+  t.style.left = (e.pageX + 12) + 'px';
+  t.style.top = (e.pageY - 40) + 'px';
+}
+function hideTip() { document.getElementById('chart-tooltip').style.opacity = '0'; }
+
+// ---- STATS ----
+function renderStats() {
+  const stats = calcStats();
+  const list = sorted(stats);
+  if (!S.results.length) { document.getElementById('stats-el').innerHTML = '<p style="color:var(--muted)">Voer eerst resultaten in.</p>'; return; }
+
+  const totalGames = S.results.filter(r=>!r.noWinner).length;
+  const top = list[0];
+  const bestPct = [...list].filter(p=>p.played>=2).sort((a,b)=>b.pct-a.pct)[0];
+  const bestStreak = [...list].filter(p=>p.streak?.type==='W').sort((a,b)=>b.streak.n-a.streak.n)[0];
+  const bestLegPct = [...list].filter(p=>(p.lw+p.ll)>0).sort((a,b)=>b.legPct-a.legPct)[0];
+
+  let html = `<div class="metric-row">
+    <div class="metric"><div class="metric-label">Totaal gespeeld</div><div class="metric-value accent">${totalGames}</div></div>
+    <div class="metric"><div class="metric-label">Koploper</div><div class="metric-value" style="font-size:20px;">${top.name}</div></div>
+    ${bestPct?`<div class="metric"><div class="metric-label">Beste W%</div><div class="metric-value" style="font-size:20px;">${bestPct.name} <span style="font-size:18px;color:var(--muted)">${bestPct.pct}%</span></div></div>`:''}
+    ${bestLegPct?`<div class="metric"><div class="metric-label">Beste Leg%</div><div class="metric-value" style="font-size:20px;">${bestLegPct.name} <span style="font-size:18px;color:var(--muted)">${bestLegPct.legPct}%</span></div></div>`:''}
+    ${bestStreak?`<div class="metric"><div class="metric-label">Beste reeks</div><div class="metric-value" style="font-size:20px;">${bestStreak.name} <span style="font-size:16px;color:var(--green)">W${bestStreak.streak.n}</span></div></div>`:''}
+  </div>`;
+
+  // Grafiek
+  html += renderGrafiek();
+
+  html += '<div class="card"><div class="card-title">Volledig overzicht</div><div class="table-wrap"><table>';
+  html += '<thead><tr><th>Speler</th><th>Gespeeld</th><th>Winst</th><th>Verlies</th><th>W%</th><th>Legs W</th><th>Legs V</th><th>Leg%</th><th>Leg diff</th><th>Punten</th></tr></thead><tbody>';
+  list.forEach(p => {
+    const diff = p.diff > 0 ? `<span style="color:var(--green)">+${p.diff}</span>` : p.diff < 0 ? `<span style="color:var(--red)">${p.diff}</span>` : '0';
+    const legPctCol = p.legPct >= 55 ? 'var(--green)' : p.legPct <= 45 ? 'var(--red)' : 'var(--text)';
+    html += `<tr>
+      <td class="player-name" style="font-size:16px;">${p.name}</td>
+      <td>${p.played}</td>
+      <td style="color:var(--green);font-weight:600">${p.wins}</td>
+      <td style="color:var(--red)">${p.losses}</td>
+      <td>${p.pct}%</td>
+      <td>${p.lw}</td>
+      <td>${p.ll}</td>
+      <td style="color:${legPctCol};font-family:'Barlow Condensed',sans-serif;">${p.legPct}%</td>
+      <td>${diff}</td>
+      <td class="pts">${p.pts}</td>
+    </tr>`;
+  });
+  html += '</tbody></table></div></div>';
+
+  // Recent form detail
+  html += '<div class="card" style="margin-top:1rem;"><div class="card-title">Recente vorm (laatste 10 wedstrijden)</div>';
+  list.forEach(p => {
+    if (!p.played) return;
+    const r10 = p.results.slice(-10);
+    html += `<div style="display:flex;align-items:center;gap:12px;margin-bottom:10px;">
+      <span style="font-family:'Barlow Condensed',sans-serif;font-size:16px;font-weight:600;min-width:70px;">${p.name}</span>
+      <div style="display:flex;gap:4px;">${r10.map(r=>`<span class="badge badge-${r==='W'?'w':'l'}">${r}</span>`).join('')}</div>
+    </div>`;
+  });
+  html += '</div>';
+
+  document.getElementById('stats-el').innerHTML = html;
+}
+
+// ---- INVOER ----
+function renderInvoer() {
+  const fill = (id, cur) => {
+    const sel = document.getElementById(id);
+    const prev = sel.value || cur;
+    sel.innerHTML = S.players.map(p=>`<option value="${p}">${p}</option>`).join('');
+    if (S.players.includes(prev)) sel.value = prev;
+  };
+  fill('inp-winner'); fill('inp-loser');
+  fill('inp-p1'); fill('inp-p2');
+
+  // Ensure winner != loser defaults
+  const sW = document.getElementById('inp-winner');
+  const sL = document.getElementById('inp-loser');
+  if (sW.value === sL.value && S.players.length > 1) sL.value = S.players.find(p=>p!==sW.value)||'';
+
+  const sP1 = document.getElementById('inp-p1');
+  const sP2 = document.getElementById('inp-p2');
+  if (sP1.value === sP2.value && S.players.length > 1) sP2.value = S.players.find(p=>p!==sP1.value)||'';
+
+  // Venue datalists
+  const vOpts = S.venues.map(v=>`<option value="${v}">`).join('');
+  document.getElementById('venue-list').innerHTML = vOpts;
+
+  // Player chips
+  document.getElementById('player-chips').innerHTML = S.players.map(p =>
+    `<div class="player-chip">${p} <button onclick="removePlayer('${p}')">×</button></div>`
+  ).join('');
+
+  // Venue chips
+  document.getElementById('venue-chips').innerHTML = S.venues.map(v =>
+    `<div class="player-chip">📍 ${v} <button onclick="removeVenue('${encodeURIComponent(v)}')">×</button></div>`
+  ).join('');
+}
+
+// ---- HISTORY ----
+function renderHistory() {
+  const fp = document.getElementById('filter-player').value;
+  const fv = document.getElementById('filter-venue').value;
+
+  document.getElementById('filter-player').innerHTML = '<option value="">Alle spelers</option>' +
+    S.players.map(p=>`<option value="${p}" ${fp===p?'selected':''}>${p}</option>`).join('');
+  document.getElementById('filter-venue').innerHTML = '<option value="">Alle locaties</option>' +
+    S.venues.map(v=>`<option value="${v}" ${fv===v?'selected':''}>${v}</option>`).join('');
+
+  let res = [...S.results].reverse();
+  if (fp) res = res.filter(r => r.winner===fp || r.loser===fp || r.p1===fp || r.p2===fp);
+  if (fv) res = res.filter(r => r.venue===fv);
+
+  if (!res.length) { document.getElementById('history-el').innerHTML = '<p style="color:var(--muted);padding:1rem 0;">Geen resultaten gevonden.</p>'; return; }
+
+  document.getElementById('history-el').innerHTML = res.map((r) => {
+    const origIdx = S.results.findIndex(x => x===r);
+    if (r.noWinner) {
+      return `<div class="history-item">
+        <div class="history-date">${r.date||'—'}</div>
+        ${r.venue ? `<div class="history-venue">📍 ${r.venue}</div>` : ''}
+        <div class="history-match">
+          <span class="history-winner">${r.p1}</span>
+          <span class="history-score">${r.s1} – ${r.s2}</span>
+          <span class="history-loser">${r.p2}</span>
+          <span class="badge badge-draw" style="margin-left:4px;">geen winnaar</span>
+        </div>
+        <button class="del-btn" onclick="delResult(${origIdx})" title="Verwijder">×</button>
+      </div>`;
+    }
+    return `<div class="history-item">
+      <div class="history-date">${r.date||'—'}</div>
+      ${r.venue ? `<div class="history-venue">📍 ${r.venue}</div>` : ''}
+      <div class="history-match">
+        <span class="history-winner">${r.winner}</span>
+        <span class="history-score">${r.sw} – ${r.sl}</span>
+        <span class="history-loser">${r.loser}</span>
+      </div>
+      <button class="del-btn" onclick="delResult(${origIdx})" title="Verwijder">×</button>
+    </div>`;
+  }).join('');
+}
+
+// ---- TOURNAMENT QUEUE ----
+let matchQueue = [];
+
+function queueMatch() {
+  const noWinner = document.getElementById('inp-no-winner').checked;
+  const msg = document.getElementById('queue-msg');
+  let entry;
+  if (noWinner) {
+    const p1 = document.getElementById('inp-p1').value;
+    const p2 = document.getElementById('inp-p2').value;
+    const s1 = parseInt(document.getElementById('inp-s1').value);
+    const s2 = parseInt(document.getElementById('inp-s2').value);
+    if (p1===p2) { msg.style.color='var(--red)'; msg.textContent='Twee verschillende spelers nodig.'; return; }
+    entry = { noWinner: true, p1, p2, s1: isNaN(s1)?0:s1, s2: isNaN(s2)?0:s2 };
+  } else {
+    const winner = document.getElementById('inp-winner').value;
+    const loser = document.getElementById('inp-loser').value;
+    const sw = parseInt(document.getElementById('inp-sw').value);
+    const sl = parseInt(document.getElementById('inp-sl').value);
+    if (winner===loser) { msg.style.color='var(--red)'; msg.textContent='Winnaar en verliezer mogen niet hetzelfde zijn.'; return; }
+    if (isNaN(sw)||sw<1) { msg.style.color='var(--red)'; msg.textContent='Vul een geldige score in.'; return; }
+    entry = { winner, loser, sw, sl: isNaN(sl)?0:sl };
+  }
+  matchQueue.push(entry);
+  msg.style.color='var(--green)'; msg.textContent='Toegevoegd \u2713';
+  setTimeout(()=>msg.textContent='', 1500);
+  renderQueue();
+}
+
+function removeFromQueue(idx) {
+  matchQueue.splice(idx, 1);
+  renderQueue();
+}
+
+function renderQueue() {
+  const el = document.getElementById('queue-list');
+  const countEl = document.getElementById('queue-count');
+  countEl.textContent = matchQueue.length;
+  if (!matchQueue.length) {
+    el.innerHTML = '<p style="color:var(--muted);font-size:13px;padding:4px 0;">Nog geen wedstrijden toegevoegd.</p>';
+    document.getElementById('dag-preview').style.display = 'none';
+    return;
+  }
+  el.innerHTML = matchQueue.map((m, i) => {
+    const text = m.noWinner
+      ? `<span style="color:var(--muted);font-size:12px;">[vrij]</span> ${m.p1} <span style="color:var(--accent);">${m.s1}\u2013${m.s2}</span> ${m.p2}`
+      : `<span style="font-weight:600;font-family:'Barlow Condensed',sans-serif;font-size:17px;">${m.winner}</span> <span style="color:var(--accent);font-family:'Barlow Condensed',sans-serif;">${m.sw}\u2013${m.sl}</span> <span style="color:var(--muted);font-family:'Barlow Condensed',sans-serif;">${m.loser}</span>`;
+    return `<div style="display:flex;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border);">
+      <div>${text}</div>
+      <button class="del-btn" onclick="removeFromQueue(${i})" title="Verwijder">\u00d7</button>
+    </div>`;
+  }).join('');
+  // Dagwinnaar preview
+  const winCounts = {};
+  matchQueue.forEach(m => { if (!m.noWinner) winCounts[m.winner] = (winCounts[m.winner]||0) + 1; });
+  const previewEl = document.getElementById('dag-preview');
+  const previewContent = document.getElementById('dag-preview-content');
+  if (Object.keys(winCounts).length) {
+    const max = Math.max(...Object.values(winCounts));
+    const leaders = Object.entries(winCounts).filter(([,n])=>n===max).map(([p])=>p);
+    const scoreStr = Object.entries(winCounts).sort((a,b)=>b[1]-a[1]).map(([p,n])=>`${p}: ${n}W`).join(' \u00b7 ');
+    previewContent.innerHTML = `<div style="display:flex;align-items:center;gap:12px;margin-top:0.5rem;">
+      <div style="font-size:28px;">${leaders.length > 1 ? '\ud83e\udd1d' : '\ud83c\udfc6'}</div>
+      <div>
+        <div style="font-family:'Barlow Condensed',sans-serif;font-size:20px;font-weight:700;">${leaders.join(' & ')}</div>
+        <div style="font-size:12px;color:var(--muted);">${scoreStr}</div>
+      </div>
+    </div>`;
+    previewEl.style.display = 'block';
+  } else {
+    previewEl.style.display = 'none';
+  }
+}
+
+function saveSession() {
+  const msg = document.getElementById('inp-msg');
+  if (!matchQueue.length) { msg.style.color='var(--red)'; msg.textContent='Voeg eerst wedstrijden toe.'; return; }
+  const date = document.getElementById('inp-date').value;
+  const venue = document.getElementById('inp-venue').value.trim();
+  matchQueue.forEach(m => S.results.push({ ...m, date, venue }));
+  if (venue && !S.venues.includes(venue)) S.venues.push(venue);
+  save();
+  const n = matchQueue.length;
+  matchQueue = [];
+  msg.style.color='var(--green)'; msg.textContent=`${n} wedstrijd${n!==1?'en':''} opgeslagen \u2713`;
+  setTimeout(()=>msg.textContent='', 3000);
+  renderQueue();
+  render();
+}
+
+function addPlayer() {
+  const v = document.getElementById('inp-player').value.trim();
+  if (!v||S.players.includes(v)) return;
+  S.players.push(v);
+  document.getElementById('inp-player').value='';
+  save(); renderInvoer();
+}
+
+function removePlayer(name) {
+  if (S.results.some(r=>r.winner===name||r.loser===name||r.p1===name||r.p2===name)) {
+    if (!confirm(`${name} heeft al wedstrijden gespeeld. Toch verwijderen?`)) return;
+  }
+  S.players = S.players.filter(p=>p!==name);
+  save(); renderInvoer();
+}
+
+function addVenue() {
+  const v = document.getElementById('inp-venue-add').value.trim();
+  if (!v||S.venues.includes(v)) return;
+  S.venues.push(v);
+  document.getElementById('inp-venue-add').value='';
+  save(); renderInvoer();
+}
+
+function removeVenue(encoded) {
+  const name = decodeURIComponent(encoded);
+  S.venues = S.venues.filter(v=>v!==name);
+  save(); renderInvoer();
+}
+
+function delResult(idx) {
+  if (!confirm('Uitslag verwijderen?')) return;
+  S.results.splice(idx,1);
+  save(); render();
+}
+
+// ---- RENDER ALL ----
+function render() {
+  renderStand();
+  renderH2H();
+  renderLocaties();
+  renderStats();
+  renderInvoer();
+  renderHistory();
+}
+
+// Init date
+document.getElementById('inp-date').valueAsDate = new Date();
+render();
+</script>
+</body>
+</html>
